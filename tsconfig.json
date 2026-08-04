@@ -19,6 +19,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["index.ts", "src/**/*", "resources/**/*", ".mcp-use/**/*.d.ts"],
+  "include": ["index.ts", "src/**/*", "views/**/*", "mcp-env.d.ts", ".mcp-use/**/*.d.ts"],
   "exclude": ["node_modules", "dist"]
 }
