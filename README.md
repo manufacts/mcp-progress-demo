@@ -8,7 +8,7 @@
   </a>
 </p>
 
-Showcase of `ctx.reportProgress`, `server.sendNotification`, `ctx.elicit()`, and `ctx.sample()`. Demonstrates long-running tasks with live progress bars, user confirmation dialogs, LLM sampling, and error handling patterns.
+Showcase of a v2 MCP App View with live progress polling, tool annotations, and MCP error handling patterns.
 
 ![Progress Demo](./repo-assets/demo.gif)
 
@@ -35,25 +35,23 @@ Or open the [Inspector](https://inspector.manufact.com/inspector?autoConnect=htt
 
 ## Features
 
-- **Progress reporting** — `ctx.reportProgress` with live progress bar widget
-- **Elicitation** — `ctx.elicit()` for user confirmation before destructive actions
-- **Sampling** — `ctx.sample()` to call the LLM from within a tool
-- **Notifications** — `server.sendNotification` for real-time alerts
-- **Error handling** — graceful error patterns with `ErrorBoundary`
+- **Progress View** — request-independent job state powers a live progress bar
+- **Tool annotations** — safe, destructive, and open-world hints remain visible to clients
+- **Error handling** — `isError` MCP result demonstrated by `failing-tool`
 
 ## Tools
 
 | Tool | Description |
 |------|-------------|
-| `process-data` | Long-running task with progress reporting and live widget |
-| `fetch-report` | Fetch a report using LLM sampling |
-| `delete-dataset` | Destructive action requiring user confirmation via elicitation |
-| `search-external` | External search with notification on completion |
+| `process-data` | Long-running task with a live progress View |
+| `fetch-report` | Fetch a read-only report |
+| `delete-dataset` | Demonstrate a destructive action annotation |
+| `search-external` | Demonstrate an open-world read-only annotation |
 | `failing-tool` | Intentionally failing tool to demonstrate error handling |
 
-## Available Widgets
+## Available View
 
-| Widget | Preview |
+| View | Preview |
 |--------|---------|
 | `progress-view` | <img src="./repo-assets/widget-progress-tracker.png" width="500" /> |
 

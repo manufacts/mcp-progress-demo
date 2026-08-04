@@ -1,18 +1,6 @@
-import { McpUseProvider, useWidget, type WidgetMetadata } from "mcp-use/react";
+import { useToolContext } from "mcp-use/react";
 import React, { useEffect, useRef, useState } from "react";
 import "../styles.css";
-import { propSchema, type ProgressViewProps } from "./types";
-
-export const widgetMetadata: WidgetMetadata = {
-  description: "Live progress view for multi-step data pipelines",
-  props: propSchema,
-  exposeAsTool: false,
-  metadata: {
-    prefersBorder: true,
-    invoking: "Starting pipeline...",
-    invoked: "Pipeline started",
-  },
-};
 
 interface Step {
   step: number;
@@ -98,16 +86,19 @@ function StepRow({ step, index }: { step: Step; index: number }) {
 }
 
 const ProgressView: React.FC = () => {
-  const { props, isPending, mcp_url } = useWidget<ProgressViewProps>();
+  const view = useToolContext<"process-data">();
+  const jobId = view.status === "ready" ? view.toolOutput.jobId : undefined;
+  const serverOrigin =
+    view.status === "ready" ? view.toolOutput.serverOrigin : window.location.origin;
   const [job, setJob] = useState<JobData | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (!props?.jobId || !mcp_url) return;
+    if (jobId === undefined) return;
 
     const poll = async () => {
       try {
-        const res = await fetch(`${mcp_url}/api/progress/${props.jobId}`);
+        const res = await fetch(`${serverOrigin}/api/progress/${jobId}`);
         if (!res.ok) return;
         const data: JobData = await res.json();
         setJob(data);
@@ -130,17 +121,19 @@ const ProgressView: React.FC = () => {
         intervalRef.current = null;
       }
     };
-  }, [props?.jobId, mcp_url]);
+  }, [jobId, serverOrigin]);
 
-  if (isPending || !props) {
+  if (view.status === "pending") {
     return (
-      <McpUseProvider autoSize>
-        <Skeleton />
-      </McpUseProvider>
+      <Skeleton />
     );
   }
 
-  const { dataset, totalSteps } = props;
+  if (view.status === "error") {
+    return <div className="p-5 text-sm text-red-600">{view.error.message}</div>;
+  }
+
+  const { dataset, totalSteps } = view.toolOutput;
   const steps = job?.steps ?? [];
   const status = job?.status ?? "running";
   const completedCount = steps.filter((s) => s.status === "complete").length;
@@ -150,7 +143,7 @@ const ProgressView: React.FC = () => {
   const isError = status === "error";
 
   return (
-    <McpUseProvider autoSize>
+    <>
       <style>{`
         @keyframes fadeSlideIn {
           from { opacity: 0; transform: translateY(6px); }
@@ -305,7 +298,7 @@ const ProgressView: React.FC = () => {
           </div>
         )}
       </div>
-    </McpUseProvider>
+    </>
   );
 };
 
